@@ -1,0 +1,550 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CarCare</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+            /* ===== TIME‑BASED THEME STYLES ===== */
+            .theme-morning {
+                background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 40%, #7dd3fc 100%);
+                min-height: 100vh;
+            }
+
+                .theme-morning .stat-card {
+                    background: rgba(255, 255, 255, 0.85);
+                }
+
+                .theme-morning .chart-card {
+                    background: rgba(255, 255, 255, 0.7);
+                }
+
+                .theme-morning .greeting-text {
+                    color: #0369a1;
+                }
+
+                .theme-morning .greeting-emoji {
+                    color: #f59e0b;
+                }
+
+                .theme-morning .menu-btn {
+                    color: #1e293b;
+                }
+
+            .theme-afternoon {
+                background: linear-gradient(135deg, #fef3c7 0%, #fde68a 40%, #fcd34d 100%);
+                min-height: 100vh;
+            }
+
+                .theme-afternoon .stat-card {
+                    background: rgba(255, 255, 255, 0.85);
+                }
+
+                .theme-afternoon .chart-card {
+                    background: rgba(255, 255, 255, 0.7);
+                }
+
+                .theme-afternoon .greeting-text {
+                    color: #b45309;
+                }
+
+                .theme-afternoon .greeting-emoji {
+                    color: #f59e0b;
+                }
+
+                .theme-afternoon .menu-btn {
+                    color: #1e293b;
+                }
+
+            .theme-evening {
+                background: linear-gradient(135deg, #fed7aa 0%, #fdba74 40%, #fb923c 100%);
+                min-height: 100vh;
+            }
+
+                .theme-evening .stat-card {
+                    background: rgba(255, 255, 255, 0.85);
+                }
+
+                .theme-evening .chart-card {
+                    background: rgba(255, 255, 255, 0.7);
+                }
+
+                .theme-evening .greeting-text {
+                    color: #9a3412;
+                }
+
+                .theme-evening .greeting-emoji {
+                    color: #d97706;
+                }
+
+                .theme-evening .menu-btn {
+                    color: #1e293b;
+                }
+
+            .theme-night {
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 40%, #020617 100%);
+                min-height: 100vh;
+            }
+
+                .theme-night .stat-card {
+                    background: rgba(30, 41, 59, 0.85);
+                    border-color: rgba(71, 85, 105, 0.3);
+                    color: #f1f5f9;
+                }
+
+                    .theme-night .stat-card .stat-label {
+                        color: #94a3b8;
+                    }
+
+                    .theme-night .stat-card .stat-number {
+                        color: #f1f5f9;
+                    }
+
+                .theme-night .chart-card {
+                    background: rgba(30, 41, 59, 0.7);
+                    border-color: rgba(71, 85, 105, 0.3);
+                }
+
+                    .theme-night .chart-card .chart-label {
+                        color: #f1f5f9;
+                    }
+
+                    .theme-night .chart-card .chart-sub {
+                        color: #94a3b8;
+                    }
+
+                .theme-night .service-item {
+                    border-color: rgba(71, 85, 105, 0.3);
+                }
+
+                    .theme-night .service-item .service-name {
+                        color: #f1f5f9;
+                    }
+
+                    .theme-night .service-item .service-due {
+                        background: rgba(71, 85, 105, 0.5);
+                        color: #94a3b8;
+                    }
+
+                .theme-night .greeting-text {
+                    color: #93c5fd;
+                }
+
+                .theme-night .greeting-emoji {
+                    color: #fbbf24;
+                }
+
+                .theme-night .greeting-sub {
+                    color: #94a3b8;
+                }
+
+                .theme-night .menu-btn {
+                    color: #f1f5f9;
+                }
+
+                .theme-night .vehicle-selector {
+                    background: rgba(30, 41, 59, 0.5);
+                    border-color: rgba(71, 85, 105, 0.3);
+                    color: #f1f5f9;
+                }
+
+                    .theme-night .vehicle-selector .vehicle-detail {
+                        color: #94a3b8;
+                    }
+
+                .theme-night .header-clock #headerClock {
+                    background: rgba(30, 41, 59, 0.4);
+                    color: #93c5fd;
+                }
+
+                .theme-night .header-clock #headerDate {
+                    color: #94a3b8;
+                }
+
+            /* ===== BASE STYLES ===== */
+            html, body {
+                margin: 0;
+                padding: 0;
+                min-height: 100vh;
+                width: 100%;
+                overflow-x: hidden;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+
+            .top-header {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 1040;
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(10px);
+                border-bottom: 1px solid #e9edf4;
+                padding: 6px 20px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 56px;
+            }
+
+            .theme-night .top-header {
+                background: rgba(30, 41, 59, 0.85);
+                border-color: #334155;
+            }
+
+            .brand-center {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                font-weight: 700;
+                font-size: 1.2rem;
+                color: #0f172a;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .theme-night .brand-center {
+                color: #f1f5f9;
+            }
+
+            .header-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 80px;
+            }
+
+            .header-right {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+            }
+
+            .menu-btn {
+                background: none;
+                border: none;
+                font-size: 2rem;
+                cursor: pointer;
+                padding: 0 8px;
+                font-family: 'Segoe UI', sans-serif;
+                color: #1e293b;
+                transition: color 0.3s ease;
+            }
+
+            .theme-night .menu-btn {
+                color: #f1f5f9;
+            }
+
+            .header-clock {
+                font-family: 'Orbitron', 'Courier New', monospace;
+                text-align: right;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                line-height: 1.2;
+            }
+
+                .header-clock #headerClock {
+                    font-size: 1.1rem;
+                    font-weight: 700;
+                    color: #0f172a;
+                    letter-spacing: 1px;
+                    background: rgba(255,255,255,0.3);
+                    padding: 0 10px;
+                    border-radius: 8px;
+                    backdrop-filter: blur(5px);
+                }
+
+            .theme-night .header-clock #headerClock {
+                background: rgba(30, 41, 59, 0.4);
+                color: #93c5fd;
+            }
+
+            .header-clock #headerDate {
+                font-size: 0.6rem;
+                color: #64748b;
+                font-family: 'Segoe UI', sans-serif;
+                letter-spacing: 0.5px;
+                margin-top: 1px;
+            }
+
+            .theme-night .header-clock #headerDate {
+                color: #94a3b8;
+            }
+
+            .bell-badge {
+                animation: pulse 2s infinite;
+            }
+
+            @@keyframes pulse {
+                0% {
+                    transform: scale(1);
+                }
+
+                50% {
+                    transform: scale(1.2);
+                }
+
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            .offcanvas {
+                background: #ffffff;
+                border-right: 1px solid #e9edf4;
+                width: 280px;
+            }
+
+                .offcanvas .nav-link {
+                    color: #475569;
+                    font-weight: 500;
+                    padding: 12px 20px;
+                    border-radius: 12px;
+                    margin: 2px 0;
+                    transition: all 0.2s;
+                }
+
+                    .offcanvas .nav-link:hover, .offcanvas .nav-link.active {
+                        background: #eef2ff;
+                        color: #4f46e5;
+                    }
+
+                    .offcanvas .nav-link i {
+                        width: 24px;
+                        margin-right: 12px;
+                    }
+
+            .sidebar-brand {
+                font-size: 1.4rem;
+                font-weight: 700;
+                color: #0f172a;
+                padding: 20px 0 10px 20px;
+                border-bottom: 1px solid #e9edf4;
+            }
+
+            .offcanvas .nav-link .icon {
+                width: 28px;
+                display: inline-block;
+                text-align: center;
+            }
+
+            .offcanvas .nav-link .float-end {
+                font-size: 0.7rem;
+                transition: transform 0.2s;
+            }
+
+            .offcanvas .nav-link[aria-expanded="true"] .float-end {
+                transform: rotate(180deg);
+            }
+
+            .offcanvas .nav-link.ms-3 {
+                padding-left: 2.8rem !important;
+            }
+
+            .sidebar-profile {
+                background: rgba(241, 245, 249, 0.7);
+                border-radius: 16px;
+                padding: 12px 16px;
+                margin-bottom: 1rem;
+                border: 1px solid rgba(226, 232, 240, 0.5);
+                transition: all 0.2s;
+            }
+
+                .sidebar-profile:hover {
+                    background: rgba(241, 245, 249, 0.9);
+                }
+
+            .avatar-placeholder {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                background: #3b82f6;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.2rem;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
+
+            .container-fluid {
+                padding-top: 70px !important;
+            }
+
+            @@media (max-width: 768px) {
+                .container-fluid {
+                    padding-top: 60px !important;
+                }
+
+                .brand-center {
+                    font-size: 1rem;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <!-- ===== DETERMINE THEME BASED ON TIME ===== -->
+    @{
+        var hour = DateTime.Now.Hour;
+        string themeClass;
+        if (hour >= 5 && hour < 12) themeClass = "theme-morning";
+        else if (hour >= 12 && hour < 17) themeClass = "theme-afternoon";
+        else if (hour >= 17 && hour < 21) themeClass = "theme-evening";
+        else themeClass = "theme-night";
+    }
+
+    <!-- TOP HEADER -->
+    <div class="top-header">
+        <div class="header-left">
+            <button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">☰</button>
+        </div>
+        <a href="/" class="brand-center">🚗 CarCare</a>
+        <div class="header-right">
+            <div class="header-clock d-none d-sm-block">
+                <div id="headerClock">00:00:00</div>
+                <div id="headerDate">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</div>
+            </div>
+            <a class="nav-link position-relative" asp-page="/Notifications" style="color:var(--text-primary); padding:0;">
+                🔔
+                @if (ViewData["UnreadCount"] != null && (int)ViewData["UnreadCount"] > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger bell-badge" style="font-size: 0.6rem;">
+                        @ViewData["UnreadCount"]
+                    </span>
+                }
+            </a>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="sidebar-brand">🚗 CarCare</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            @{
+                var fullName = ViewData["UserFullName"] as string ?? "User";
+                var initials = fullName.Split(' ').Length > 1 ? $"{fullName.Split(' ')[0][0]}{fullName.Split(' ')[1][0]}" : fullName.Substring(0, 2).ToUpper();
+            }
+            <div class="sidebar-profile p-3 rounded-3 mb-3">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-placeholder d-flex align-items-center justify-content-center rounded-circle" style="width:44px;height:44px;font-weight:700;font-size:1.2rem;flex-shrink:0;">@initials</div>
+                    <div class="ms-2" style="overflow:hidden;">
+                        <div class="fw-bold text-truncate" style="font-size:0.95rem;">@fullName</div>
+                        <small class="text-secondary text-truncate d-block">🚗 Your Garage</small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <a asp-page="/Profile" class="btn btn-sm btn-outline-primary w-50 rounded-pill">Profile</a>
+                    <a asp-page="/Logout" class="btn btn-sm btn-outline-danger w-50 rounded-pill">Logout</a>
+                </div>
+            </div>
+            <nav class="nav flex-column">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Index" ? "active" : "")" href="/"><span class="icon">📊</span> Dashboard</a>
+                <!-- Oil -->
+                <div class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#oilMenu" role="button" aria-expanded="false">
+                        <span class="icon">🛢️</span> Oil Management <span class="float-end">▼</span>
+                    </a>
+                    <div class="collapse" id="oilMenu">
+                        <a class="nav-link ms-3" href="/ReplaceOil"><span class="icon">🔄</span> Replacement</a>
+                        <a class="nav-link ms-3" href="/InspectOil"><span class="icon">🔍</span> Inspection</a>
+                    </div>
+                </div>
+                <!-- Brake Pads -->
+                <div class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#brakeMenu" role="button" aria-expanded="false">
+                        <span class="icon">🛞</span> Brake Pads <span class="float-end">▼</span>
+                    </a>
+                    <div class="collapse" id="brakeMenu">
+                        <a class="nav-link ms-3" href="/BrakeReplacement"><span class="icon">🔄</span> Replacement</a>
+                        <a class="nav-link ms-3" href="/BrakeInspection"><span class="icon">🔍</span> Inspection</a>
+                    </div>
+                </div>
+                <!-- Tires -->
+                <div class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#tireMenu" role="button" aria-expanded="false">
+                        <span class="icon">🚗</span> Tires <span class="float-end">▼</span>
+                    </a>
+                    <div class="collapse" id="tireMenu">
+                        <a class="nav-link ms-3" href="/TireReplacement"><span class="icon">🔄</span> Replacement</a>
+                        <a class="nav-link ms-3" href="/TireInspection"><span class="icon">🔍</span> Inspection</a>
+                    </div>
+                </div>
+                <!-- Gearbox -->
+                <div class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#gearboxMenu" role="button" aria-expanded="false">
+                        <span class="icon">⚙️</span> Gearbox <span class="float-end">▼</span>
+                    </a>
+                    <div class="collapse" id="gearboxMenu">
+                        <a class="nav-link ms-3" href="/GearboxOilReplacement"><span class="icon">🛢️</span> Oil Replacement</a>
+                        <a class="nav-link ms-3" href="/GearboxOilInspection"><span class="icon">🔍</span> Oil Inspection</a>
+                        <a class="nav-link ms-3" href="/ClutchReplacement"><span class="icon">🔄</span> Clutch Replacement</a>
+                        <a class="nav-link ms-3" href="/ClutchInspection"><span class="icon">🔍</span> Clutch Inspection</a>
+                    </div>
+                </div>
+                <!-- Battery -->
+                <div class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#batteryMenu" role="button" aria-expanded="false">
+                        <span class="icon">🔋</span> Battery <span class="float-end">▼</span>
+                    </a>
+                    <div class="collapse" id="batteryMenu">
+                        <a class="nav-link ms-3" href="/BatteryReplacement"><span class="icon">🔄</span> Replacement</a>
+                        <a class="nav-link ms-3" href="/BatteryCheck"><span class="icon">🔍</span> Check</a>
+                    </div>
+                </div>
+                <!-- Coolant -->
+                <div class="nav-item">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#coolantMenu" role="button" aria-expanded="false">
+                        <span class="icon">🧊</span> Coolant <span class="float-end">▼</span>
+                    </a>
+                    <div class="collapse" id="coolantMenu">
+                        <a class="nav-link ms-3" href="/CoolantReplacement"><span class="icon">🔄</span> Replacement</a>
+                        <a class="nav-link ms-3" href="/CoolantInspection"><span class="icon">🔍</span> Inspection</a>
+                    </div>
+                </div>
+                <hr class="sidebar-divider">
+                <a class="nav-link" href="/AllHistory"><span class="icon">📜</span> History</a>
+                <a class="nav-link" href="/Notifications"><span class="icon">🔔</span> Notifications</a>
+                <a class="nav-link" href="/Reports"><span class="icon">📈</span> Reports</a>
+                <hr class="sidebar-divider">
+                <a class="nav-link" href="/Profile"><span class="icon">👤</span> My Profile</a>
+                <a class="nav-link" href="#"><span class="icon">⚙️</span> Settings</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container-fluid px-3 px-md-4 py-4 @themeClass" style="min-height:100vh; width:100%;">
+        @RenderBody()
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function updateClock() {
+                    var now = new Date();
+                    var clockEl = document.getElementById('headerClock');
+                    if (clockEl) {
+                        clockEl.textContent = now.toTimeString().slice(0, 8);
+                    }
+                }
+                updateClock();
+                setInterval(updateClock, 1000);
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+﻿@page
+@model TireInspectionModel
+@{
+    ViewData["Title"] = "Tire Inspection";
+}
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-custom {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .page-header h2 {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+    .card-custom {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+
+    .replacement-info {
+        background: #f8fafc;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border-left: 4px solid #3b82f6;
+        margin-bottom: 1rem;
+    }
+
+        .replacement-info div {
+            margin-bottom: 2px;
+        }
+
+            .replacement-info div:last-child {
+                margin-bottom: 0;
+            }
+
+    .tire-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .tire-card {
+        background: #fafbfc;
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+    }
+
+        .tire-card .label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+    .rotation-guide {
+        background: #eef2ff;
+        border-radius: 12px;
+        padding: 12px;
+        border: 1px solid #c7d2fe;
+    }
+
+        .rotation-guide table {
+            width: 100%;
+            text-align: center;
+            border-collapse: collapse;
+        }
+
+        .rotation-guide td {
+            padding: 6px 8px;
+            border: 1px solid #c7d2fe;
+            font-size: 0.9rem;
+        }
+</style>
+
+<div class="container-custom">
+    <div class="page-header">
+        <h2>🔍 Tire Inspection</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"] as string))
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card-custom">
+        <h5 class="fw-semibold mb-3">📝 Log Tire Inspection</h5>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3">
+                <!-- Vehicle Selector -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🚗 Select Vehicle</label>
+                    <select asp-for="SelectedVehicleId" class="form-select" onchange="window.location.href='?vehicleId='+this.value">
+                        @foreach (var vehicle in Model.Vehicles)
+                        {
+                            <option value="@vehicle.Id" selected="@(vehicle.Id == Model.SelectedVehicleId)">@vehicle.FullName (@vehicle.DisplayName)</option>
+                        }
+                    </select>
+                    <input type="hidden" asp-for="NewInspection.VehicleId" />
+                </div>
+
+                <!-- Current Tires Info -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🔧 Current Tires</label>
+                    @if (Model.LatestReplacement != null)
+                    {
+                        <div class="replacement-info">
+                            <div><strong>Brand:</strong> @Model.LatestReplacement.Brand</div>
+                            <div><strong>Season:</strong> @Model.LatestReplacement.Season</div>
+                            <div><strong>Dimensions:</strong> @Model.LatestReplacement.Dimensions</div>
+                            <div><strong>Initial Depth:</strong> @Model.LatestReplacement.InitialTreadDepth mm</div>
+                            <div><strong>Installed:</strong> @Model.LatestReplacement.ReplacementDate.ToString("dd MMM yyyy") • @Model.LatestReplacement.OdometerReading @Model.LatestReplacement.Unit</div>
+                        </div>
+                        <input type="hidden" asp-for="NewInspection.TireReplacementId" />
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            ⚠️ No tire replacement found. Please log a <a asp-page="/TireReplacement">tire replacement</a> first.
+                        </div>
+                        <input type="hidden" asp-for="NewInspection.TireReplacementId" value="0" />
+                    }
+                </div>
+
+                <!-- 4 Tread Depths -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">📏 Tread Depth (mm)</label>
+                    <div class="tire-grid">
+                        <div class="tire-card">
+                            <div class="label">Front Left</div>
+                            <input asp-for="NewInspection.FrontLeftDepth" type="number" step="0.1" class="form-control" required />
+                        </div>
+                        <div class="tire-card">
+                            <div class="label">Front Right</div>
+                            <input asp-for="NewInspection.FrontRightDepth" type="number" step="0.1" class="form-control" required />
+                        </div>
+                        <div class="tire-card">
+                            <div class="label">Rear Left</div>
+                            <input asp-for="NewInspection.RearLeftDepth" type="number" step="0.1" class="form-control" required />
+                        </div>
+                        <div class="tire-card">
+                            <div class="label">Rear Right</div>
+                            <input asp-for="NewInspection.RearRightDepth" type="number" step="0.1" class="form-control" required />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Pressure -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Front Pressure (PSI) <span class="text-muted">(optional)</span></label>
+                    <input asp-for="NewInspection.FrontPressure" type="number" step="0.1" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Rear Pressure (PSI) <span class="text-muted">(optional)</span></label>
+                    <input asp-for="NewInspection.RearPressure" type="number" step="0.1" class="form-control" />
+                </div>
+
+                <!-- Odometer -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">📏 Odometer</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input asp-for="NewInspection.OdometerReading" type="number" step="0.1" class="form-control" required />
+                        <div>
+                            <span class="unit-label" id="inspectUnitLabelKM">KM</span>
+                            <label class="unit-toggle">
+                                <input type="checkbox" id="inspectUnitToggle" onchange="toggleInspectUnit()">
+                                <span class="unit-slider"></span>
+                            </label>
+                            <span class="unit-label" id="inspectUnitLabelMI">MI</span>
+                            <input type="hidden" asp-for="NewInspection.Unit" id="inspectSelectedUnit" value="KM" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wear Pattern -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Wear Pattern</label>
+                    <select asp-for="NewInspection.WearPattern" class="form-select" required>
+                        <option value="">-- Select --</option>
+                        <option value="Even">Even</option>
+                        <option value="Inner">Inner</option>
+                        <option value="Outer">Outer</option>
+                        <option value="Cupping">Cupping</option>
+                        <option value="Feathering">Feathering</option>
+                    </select>
+                </div>
+
+                <!-- Rotation -->
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="NewInspection.WasRotated" class="form-check-input" type="checkbox" />
+                        <label class="form-check-label fw-semibold">Tires were rotated during this inspection</label>
+                    </div>
+                </div>
+
+                <div class="col-12" id="rotationPatternDiv" style="display:none;">
+                    <label class="form-label fw-semibold">Rotation Pattern</label>
+                    <select asp-for="NewInspection.RotationPattern" class="form-select">
+                        <option value="">-- Select --</option>
+                        <option value="Standard">Standard (Front → Back, Back → Front)</option>
+                        <option value="X-Pattern">X-Pattern (Front Left → Rear Right, etc.)</option>
+                        <option value="Spare">Spare Tire Included</option>
+                    </select>
+
+                    <!-- Visual Rotation Guide -->
+                    <div class="rotation-guide mt-3">
+                        <h6 class="fw-semibold">🔄 Rotation Guide</h6>
+                        <p class="text-secondary small">How to rotate your tires (standard pattern):</p>
+                        <table>
+                            <tr>
+                                <td>⬆️ FL</td>
+                                <td>➡️</td>
+                                <td>⬆️ FR</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">↓ ↓</td>
+                            </tr>
+                            <tr>
+                                <td>⬇️ RL</td>
+                                <td>⬅️</td>
+                                <td>⬇️ RR</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3"><small class="text-secondary">Move Front tires straight back, Rear tires straight forward.</small></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">📝 Notes (Optional)</label>
+                    <textarea asp-for="NewInspection.Notes" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <hr />
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill">💾 Save Inspection</button>
+                    <a asp-page="/Index" class="btn btn-outline-secondary px-4 rounded-pill ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Show/hide rotation pattern based on checkbox
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkbox = document.querySelector('input[name="NewInspection.WasRotated"]');
+        const div = document.getElementById('rotationPatternDiv');
+        checkbox.addEventListener('change', function() {
+            div.style.display = this.checked ? 'block' : 'none';
+        });
+    });
+
+    function toggleInspectUnit() {
+        const checkbox = document.getElementById('inspectUnitToggle');
+        const hidden = document.getElementById('inspectSelectedUnit');
+        const lblKM = document.getElementById('inspectUnitLabelKM');
+        const lblMI = document.getElementById('inspectUnitLabelMI');
+        if (checkbox.checked) {
+            hidden.value = 'MI';
+            lblKM.style.fontWeight = 'normal';
+            lblMI.style.fontWeight = 'bold';
+        } else {
+            hidden.value = 'KM';
+            lblKM.style.fontWeight = 'bold';
+            lblMI.style.fontWeight = 'normal';
+        }
+    }
+        // ... existing toggle function ...
+
+        // ===== ROTATION GUIDE =====
+        function updateRotationGuide(pattern) {
+            const guideDiv = document.getElementById('rotationGuideVisual');
+        if (!guideDiv) return;
+
+        const guides = {
+            'Standard': `
+        <table>
+            <tr><td>⬆️ FL</td><td>➡️</td><td>⬆️ FR</td></tr>
+            <tr><td colspan="3">↓ ↓</td></tr>
+            <tr><td>⬇️ RL</td><td>⬅️</td><td>⬇️ RR</td></tr>
+        </table>
+        <small>Move Front straight back, Rear straight forward.</small>
+        `,
+        'X-Pattern': `
+        <table>
+            <tr><td>⬆️ FL</td><td>➡️</td><td>⬅️</td><td>⬆️ FR</td></tr>
+            <tr><td colspan="4">⬇️</td></tr>
+            <tr><td>⬆️ RL</td><td>➡️</td><td>⬅️</td><td>⬆️ RR</td></tr>
+        </table>
+        <small>FL → RR, FR → RL, RL → FR, RR → FL (cross pattern)</small>
+        `,
+        'Spare': `
+        <table>
+            <tr><td>⬆️ FL</td><td>➡️</td><td>⬆️ FR</td></tr>
+            <tr><td colspan="3">⬇️</td></tr>
+            <tr><td>⬆️ RL</td><td>➡️</td><td>⬆️ RR</td></tr>
+            <tr><td colspan="3">⬇️</td></tr>
+            <tr><td colspan="3">🔄 Spare (in trunk)</td></tr>
+        </table>
+        <small>Include spare tire in rotation.</small>
+        `
+            };
+
+        guideDiv.innerHTML = guides[pattern] || guides['Standard'];
+        }
+
+        // Listen for rotation pattern change
+        document.addEventListener('DOMContentLoaded', function() {
+            const patternSelect = document.querySelector('select[name="NewInspection.RotationPattern"]');
+        if (patternSelect) {
+            patternSelect.addEventListener('change', function() {
+                updateRotationGuide(this.value);
+            });
+        // Initial guide
+        updateRotationGuide(patternSelect.value);
+            }
+        });
+</script>

@@ -1,0 +1,253 @@
+﻿@page
+@model BrakeInspectionModel
+@{
+    ViewData["Title"] = "Brake Inspection";
+}
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-custom {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .page-header h2 {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+    .card-custom {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+
+    .replacement-info {
+        background: #f8fafc;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border-left: 4px solid #3b82f6;
+        margin-bottom: 1rem;
+    }
+
+        .replacement-info div {
+            margin-bottom: 2px;
+        }
+
+            .replacement-info div:last-child {
+                margin-bottom: 0;
+            }
+
+    .required-star {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .unit-toggle {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+        margin-left: 10px;
+    }
+
+        .unit-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .unit-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #94a3b8;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+        .unit-slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .unit-slider {
+        background-color: #3b82f6;
+    }
+
+        input:checked + .unit-slider:before {
+            transform: translateX(26px);
+        }
+
+    .unit-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="container-custom">
+    <div class="page-header">
+        <h2>🔍 Brake Inspection</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"] as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card-custom">
+        <h5 class="fw-semibold mb-3">📝 Log Brake Inspection</h5>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <!-- Vehicle Selector -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🚗 Select Vehicle</label>
+                    <select asp-for="SelectedVehicleId" class="form-select" onchange="window.location.href='?vehicleId='+this.value">
+                        @foreach (var vehicle in Model.Vehicles)
+                        {
+                            <option value="@vehicle.Id" selected="@(vehicle.Id == Model.SelectedVehicleId)">@vehicle.FullName (@vehicle.DisplayName)</option>
+                        }
+                    </select>
+                    <input type="hidden" asp-for="NewInspection.VehicleId" />
+                </div>
+
+                <!-- Current Brake Pads Info (read-only) -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🔧 Current Brake Pads</label>
+                    @if (Model.LatestReplacement != null)
+                    {
+                        <div class="replacement-info">
+                            <div><strong>Brand:</strong> @Model.LatestReplacement.Brand</div>
+                            <div><strong>Type:</strong> @Model.LatestReplacement.Type</div>
+                            <div><strong>Initial Thickness:</strong> @Model.LatestReplacement.InitialThickness mm</div>
+                            <div><strong>Installed:</strong> @Model.LatestReplacement.ReplacementDate.ToString("dd MMM yyyy") • @Model.LatestReplacement.OdometerReading @Model.LatestReplacement.Unit</div>
+                        </div>
+                        <input type="hidden" asp-for="NewInspection.BrakeReplacementId" />
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            ⚠️ No brake replacement found for this vehicle. Please log a <a asp-page="/BrakeReplacement" asp-route-vehicleId="@Model.SelectedVehicleId">brake replacement</a> first.
+                        </div>
+                        <input type="hidden" asp-for="NewInspection.BrakeReplacementId" value="0" />
+                    }
+                </div>
+
+                <!-- Current Thickness -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Current Thickness (mm) <span class="required-star">*</span>
+                    </label>
+                    <input asp-for="NewInspection.CurrentThickness" type="number" step="0.1" class="form-control" required />
+                    <span asp-validation-for="NewInspection.CurrentThickness" class="text-danger"></span>
+                </div>
+
+                <!-- Wear Pattern -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        Wear Pattern <span class="required-star">*</span>
+                    </label>
+                    <select asp-for="NewInspection.WearPattern" class="form-select" required>
+                        <option value="">-- Select --</option>
+                        <option value="Even">Even</option>
+                        <option value="Inner">Inner pad worn</option>
+                        <option value="Outer">Outer pad worn</option>
+                        <option value="Cupping">Cupping</option>
+                        <option value="Glazing">Glazing</option>
+                    </select>
+                    <span asp-validation-for="NewInspection.WearPattern" class="text-danger"></span>
+                </div>
+
+                <!-- Odometer -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        📏 Odometer <span class="required-star">*</span>
+                    </label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input asp-for="NewInspection.OdometerReading" type="number" step="0.1" class="form-control" required />
+                        <div>
+                            <span class="unit-label" id="inspectUnitLabelKM">KM</span>
+                            <label class="unit-toggle">
+                                <input type="checkbox" id="inspectUnitToggle" onchange="toggleInspectUnit()">
+                                <span class="unit-slider"></span>
+                            </label>
+                            <span class="unit-label" id="inspectUnitLabelMI">MI</span>
+                            <input type="hidden" asp-for="NewInspection.Unit" id="inspectSelectedUnit" value="KM" />
+                        </div>
+                    </div>
+                    <span asp-validation-for="NewInspection.OdometerReading" class="text-danger"></span>
+                </div>
+
+                <!-- Notes -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">📝 Notes (Optional)</label>
+                    <textarea asp-for="NewInspection.Notes" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <hr />
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill">💾 Save Inspection</button>
+                    <a asp-page="/Index" class="btn btn-outline-secondary px-4 rounded-pill ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleInspectUnit() {
+        const checkbox = document.getElementById('inspectUnitToggle');
+        const hidden = document.getElementById('inspectSelectedUnit');
+        const lblKM = document.getElementById('inspectUnitLabelKM');
+        const lblMI = document.getElementById('inspectUnitLabelMI');
+        if (checkbox.checked) {
+            hidden.value = 'MI';
+            lblKM.style.fontWeight = 'normal';
+            lblMI.style.fontWeight = 'bold';
+        } else {
+            hidden.value = 'KM';
+            lblKM.style.fontWeight = 'bold';
+            lblMI.style.fontWeight = 'normal';
+        }
+    }
+</script>

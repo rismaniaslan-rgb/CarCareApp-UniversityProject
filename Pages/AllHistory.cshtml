@@ -1,0 +1,463 @@
+﻿@page
+@model AllHistoryModel
+@{
+    ViewData["Title"] = "All History";
+}
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .history-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .page-header h2 {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+    .history-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+        overflow-x: auto;
+    }
+
+    .type-badge {
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+        .type-badge.inspection {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .type-badge.replacement {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .type-badge.other {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+        .status-badge.good {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.inspect {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.unknown {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+    .detail-modal .modal-content {
+        border-radius: 20px;
+        border: none;
+    }
+
+    .detail-modal .modal-header {
+        border-bottom: 2px solid #f1f5f9;
+        background: #fafbfc;
+    }
+
+    .detail-modal .modal-body {
+        padding: 1.5rem;
+    }
+
+    .detail-table {
+        width: 100%;
+    }
+
+        .detail-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-table .label {
+            font-weight: 600;
+            color: #475569;
+            width: 35%;
+        }
+
+        .detail-table .value {
+            color: #0f172a;
+        }
+
+    .color-swatch {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        vertical-align: middle;
+        margin-right: 8px;
+    }
+</style>
+
+<div class="history-container">
+    <div class="page-header">
+        <h2>📜 Complete History</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
+    </div>
+
+    <div class="history-card">
+        @if (Model.HistoryItems.Any())
+        {
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Vehicle</th>
+                        <th>Component</th>
+                        <th>Odometer</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.HistoryItems)
+                    {
+                        var typeClass = item.Type == "Inspection" ? "inspection" : (item.Type == "Replacement" ? "replacement" : "other");
+                        <tr>
+                            <td>@item.Date.ToString("dd MMM yyyy HH:mm")</td>
+                            <td><span class="type-badge @typeClass">@item.Type</span></td>
+                            <td>@item.VehicleName</td>
+                            <td>@item.Component</td>
+                            <td>@item.Odometer</td>
+                            <td>
+                                @if (item.Component == "Oil" && item.Type == "Replacement")
+                                {
+                                    <span>@item.OilName (@item.ApiGrade, @item.Viscosity) • @item.CapacityLiters L</span>
+                                }
+                                else if (item.Component == "Oil" && item.Type == "Inspection")
+                                {
+                                    <span><span style="display:inline-block; width:16px; height:16px; border-radius:4px; background:@item.OilColorHex; border:1px solid #ddd;"></span> @item.Stickiness</span>
+                                }
+                                else if (item.Component == "Brake Pads" && item.Type == "Replacement")
+                                {
+                                    <span>@item.BrakeBrand (@item.BrakeType) • @item.InitialThickness mm</span>
+                                }
+                                else if (item.Component == "Brake Pads" && item.Type == "Inspection")
+                                {
+                                    <span>@item.CurrentThickness mm • @item.WearPattern</span>
+                                }
+                                else if (item.Component == "Tires" && item.Type == "Replacement")
+                                {
+                                    <span>@item.TireBrand (@item.TireSeason) • @item.TireDimensions • @item.InitialTreadDepth mm</span>
+                                }
+                                else if (item.Component == "Tires" && item.Type == "Inspection")
+                                {
+                                    <span>Avg Depth: @item.AvgTreadDepth mm • @item.WearPattern</span>
+                                    if (item.WasRotated.HasValue)
+                                    {
+                                        <span> • Rotated: @(item.WasRotated.Value ? "Yes" : "No")</span>
+                                    }
+                                    if (!string.IsNullOrEmpty(item.RotationPattern))
+                                    {
+                                        <span> • Pattern: @item.RotationPattern</span>
+                                    }
+                                }
+                                else if (item.Component == "Gearbox Oil" && item.Type == "Replacement")
+                                {
+                                    <span>@item.GearboxOilBrand (@item.GearboxOilType) • @item.GearboxOilViscosity • @item.GearboxOilCapacity L</span>
+                                }
+                                else if (item.Component == "Gearbox Oil" && item.Type == "Inspection")
+                                {
+                                    <span>Level: @item.GearboxOilLevel • Smell: @item.GearboxOilSmell • @item.GearboxOilCondition</span>
+                                }
+                                else if (item.Component == "Clutch" && item.Type == "Replacement")
+                                {
+                                    <span>@item.ClutchBrand (@item.ClutchType) • Bite: @item.BitePoint%</span>
+                                }
+                                else if (item.Component == "Clutch" && item.Type == "Inspection")
+                                {
+                                    <span>Bite: @item.BitePoint% • Pedal: @item.PedalFeel</span>
+                                    if (item.IsSlipping.HasValue)
+                                    {
+                                        <span> • Slipping: @(item.IsSlipping.Value ? "Yes" : "No")</span>
+                                    }
+                                    if (!string.IsNullOrEmpty(item.ClutchNoise))
+                                    {
+                                        <span> • Noise: @item.ClutchNoise</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>@item.Details</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Status))
+                                {
+                                    var statusClass = item.Status == "Good" ? "good" : (item.Status == "Inspect" ? "inspect" : (item.Status == "Critical" ? "critical" : "unknown"));
+                                    <span class="status-badge @statusClass">@item.Status</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="showDetails(@item.Id, '@item.Type', '@item.Component')">📋 Details</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="mt-3 text-secondary small">
+                Showing @Model.HistoryItems.Count records.
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <div style="font-size:3rem;">📭</div>
+                <h5 class="mt-3">No history yet</h5>
+                <p class="text-secondary">Log an inspection or replacement to see it here.</p>
+                <a asp-page="/OilManagement" class="btn btn-primary rounded-pill">Go to Oil Management</a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade detail-modal" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailModalTitle">Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <table class="detail-table">
+                    <tbody id="detailTableBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var historyItems = @Html.Raw(Json.Serialize(Model.HistoryItems));
+
+    function showDetails(id, type, component) {
+        var item = historyItems.find(i => i.id === id && i.type === type && i.component === component);
+        if (!item) {
+            alert('Details not found.');
+            return;
+        }
+
+        var title = type + ' Details - ' + component;
+        document.getElementById('detailModalTitle').textContent = title;
+
+        var tbody = document.getElementById('detailTableBody');
+        tbody.innerHTML = '';
+
+        // Build fields based on component + type
+        var fields = [];
+
+        if (component === 'Oil') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Oil Brand', value: item.oilName || 'N/A' },
+                    { label: 'API Grade', value: item.apiGrade || 'N/A' },
+                    { label: 'Viscosity', value: item.viscosity || 'N/A' },
+                    { label: 'Capacity', value: item.capacityLiters ? item.capacityLiters + ' L' : 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Color', value: item.oilColorHex || 'N/A', isColor: true },
+                    { label: 'Stickiness', value: item.stickiness || 'N/A' },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
+        } else if (component === 'Brake Pads') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Brand', value: item.brakeBrand || 'N/A' },
+                    { label: 'Type', value: item.brakeType || 'N/A' },
+                    { label: 'Initial Thickness', value: item.initialThickness ? item.initialThickness + ' mm' : 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Current Thickness', value: item.currentThickness ? item.currentThickness + ' mm' : 'N/A' },
+                    { label: 'Wear Pattern', value: item.wearPattern || 'N/A' },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
+        } else if (component === 'Tires') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Brand', value: item.tireBrand || 'N/A' },
+                    { label: 'Season', value: item.tireSeason || 'N/A' },
+                    { label: 'Dimensions', value: item.tireDimensions || 'N/A' },
+                    { label: 'Initial Tread Depth', value: item.initialTreadDepth ? item.initialTreadDepth + ' mm' : 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Average Tread Depth', value: item.avgTreadDepth ? item.avgTreadDepth + ' mm' : 'N/A' },
+                    { label: 'Wear Pattern', value: item.wearPattern || 'N/A' },
+                    { label: 'Rotated', value: item.wasRotated ? 'Yes' : 'No' },
+                    { label: 'Rotation Pattern', value: item.rotationPattern || 'N/A' },
+                    { label: 'Front Pressure', value: item.frontPressure ? item.frontPressure + ' psi' : 'N/A' },
+                    { label: 'Rear Pressure', value: item.rearPressure ? item.rearPressure + ' psi' : 'N/A' },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
+        } else if (component === 'Gearbox Oil') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Brand', value: item.gearboxOilBrand || 'N/A' },
+                    { label: 'Oil Type', value: item.gearboxOilType || 'N/A' },
+                    { label: 'Viscosity', value: item.gearboxOilViscosity || 'N/A' },
+                    { label: 'Capacity', value: item.gearboxOilCapacity ? item.gearboxOilCapacity + ' L' : 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Level', value: item.gearboxOilLevel || 'N/A' },
+                    { label: 'Color', value: item.gearboxOilColorHex || 'N/A' },
+                    { label: 'Smell', value: item.gearboxOilSmell || 'N/A' },
+                    { label: 'Condition', value: item.gearboxOilCondition || 'N/A' },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
+        } else if (component === 'Clutch') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Brand', value: item.clutchBrand || 'N/A' },
+                    { label: 'Type', value: item.clutchType || 'N/A' },
+                    { label: 'Bite Point', value: item.bitePoint ? item.bitePoint + '%' : 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Bite Point', value: item.bitePoint ? item.bitePoint + '%' : 'N/A' },
+                    { label: 'Pedal Feel', value: item.pedalFeel || 'N/A' },
+                    { label: 'Slipping', value: item.isSlipping ? 'Yes' : 'No' },
+                    { label: 'Noise', value: item.clutchNoise || 'N/A' },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
+        }
+
+        // Build rows
+        fields.forEach(f => {
+            var row = document.createElement('tr');
+            var labelCell = document.createElement('td');
+            labelCell.className = 'label';
+            labelCell.textContent = f.label;
+
+            var valueCell = document.createElement('td');
+            valueCell.className = 'value';
+
+            if (f.isColor && f.value !== 'N/A' && f.value !== '—') {
+                var swatch = document.createElement('span');
+                swatch.className = 'color-swatch';
+                swatch.style.background = f.value;
+                valueCell.appendChild(swatch);
+                var hexSpan = document.createElement('span');
+                hexSpan.textContent = f.value;
+                valueCell.appendChild(hexSpan);
+            } else {
+                valueCell.textContent = f.value;
+            }
+
+            row.appendChild(labelCell);
+            row.appendChild(valueCell);
+            tbody.appendChild(row);
+        });
+
+        var modal = new bootstrap.Modal(document.getElementById('detailModal'));
+        modal.show();
+    }
+</script>

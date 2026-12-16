@@ -1,0 +1,258 @@
+﻿@page
+@model GearboxOilInspectionModel
+@{
+    ViewData["Title"] = "Gearbox Oil Inspection";
+}
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-custom {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .page-header h2 {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+    .card-custom {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+
+    .replacement-info {
+        background: #f8fafc;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border-left: 4px solid #3b82f6;
+        margin-bottom: 1rem;
+    }
+
+        .replacement-info div {
+            margin-bottom: 2px;
+        }
+
+            .replacement-info div:last-child {
+                margin-bottom: 0;
+            }
+
+    .oil-slider {
+        width: 100%;
+        height: 16px;
+        border-radius: 8px;
+        background: linear-gradient(to right, #FFD700, #DAA520, #8B6508, #2B1B0F);
+        outline: none;
+    }
+
+        .oil-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #1e293b;
+            cursor: pointer;
+        }
+
+    .color-preview-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        border: 2px solid #cbd5e1;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="container-custom">
+    <div class="page-header">
+        <h2>🔍 Gearbox Oil Inspection</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"] as string))
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card-custom">
+        <h5 class="fw-semibold mb-3">📝 Log Gearbox Oil Inspection</h5>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3">
+                <!-- Vehicle Selector -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🚗 Select Vehicle</label>
+                    <select asp-for="SelectedVehicleId" class="form-select" onchange="window.location.href='?vehicleId='+this.value">
+                        @foreach (var vehicle in Model.Vehicles)
+                        {
+                            <option value="@vehicle.Id" selected="@(vehicle.Id == Model.SelectedVehicleId)">@vehicle.FullName (@vehicle.DisplayName)</option>
+                        }
+                    </select>
+                    <input type="hidden" asp-for="NewInspection.VehicleId" />
+                </div>
+
+                <!-- Current Oil Info -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🔧 Current Gearbox Oil</label>
+                    @if (Model.LatestReplacement != null)
+                    {
+                        <div class="replacement-info">
+                            <div><strong>Brand:</strong> @Model.LatestReplacement.Brand</div>
+                            <div><strong>Oil Type:</strong> @Model.LatestReplacement.OilType</div>
+                            <div><strong>Viscosity:</strong> @Model.LatestReplacement.Viscosity</div>
+                            <div><strong>Installed:</strong> @Model.LatestReplacement.ReplacementDate.ToString("dd MMM yyyy") • @Model.LatestReplacement.OdometerReading @Model.LatestReplacement.Unit</div>
+                        </div>
+                        <input type="hidden" asp-for="NewInspection.GearboxOilReplacementId" />
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">⚠️ No gearbox oil replacement found. Please log a <a asp-page="/GearboxOilReplacement">replacement</a> first.</div>
+                        <input type="hidden" asp-for="NewInspection.GearboxOilReplacementId" value="0" />
+                    }
+                </div>
+
+                <!-- Oil Level -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Oil Level</label>
+                    <select asp-for="NewInspection.OilLevel" class="form-select" required>
+                        <option value="">-- Select --</option>
+                        <option value="OK">OK</option>
+                        <option value="Low">Low</option>
+                        <option value="Overfilled">Overfilled</option>
+                    </select>
+                </div>
+
+                <!-- Oil Color (Slider) -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🎨 Oil Color</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input type="range" min="0" max="100" value="0" class="oil-slider" id="oilColorSlider" oninput="updateColor(this.value)" />
+                        <div class="color-preview-box" id="colorPreview" style="background:#FFD700;"></div>
+                        <span id="colorHexDisplay" class="fw-bold text-muted">#FFD700</span>
+                        <input type="hidden" asp-for="NewInspection.OilColorHex" id="colorHexInput" value="#FFD700" />
+                    </div>
+                    <div class="d-flex justify-content-between small text-secondary mt-1">
+                        <span>Amber (Good)</span>
+                        <span>Dark Brown (Wear)</span>
+                        <span>Black (Burned)</span>
+                    </div>
+                </div>
+
+                <!-- Oil Smell -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Oil Smell</label>
+                    <select asp-for="NewInspection.OilSmell" class="form-select" required>
+                        <option value="">-- Select --</option>
+                        <option value="Normal">Normal</option>
+                        <option value="Burnt">Burnt</option>
+                        <option value="Sweet">Sweet</option>
+                    </select>
+                </div>
+
+                <!-- Oil Condition -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Oil Condition</label>
+                    <select asp-for="NewInspection.OilCondition" class="form-select" required>
+                        <option value="">-- Select --</option>
+                        <option value="Clean">Clean</option>
+                        <option value="Contaminated">Contaminated</option>
+                        <option value="Milky">Milky</option>
+                    </select>
+                </div>
+
+                <!-- Odometer -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">📏 Odometer</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input asp-for="NewInspection.OdometerReading" type="number" step="0.1" class="form-control" required />
+                        <div>
+                            <span class="unit-label" id="inspectUnitLabelKM">KM</span>
+                            <label class="unit-toggle">
+                                <input type="checkbox" id="inspectUnitToggle" onchange="toggleInspectUnit()">
+                                <span class="unit-slider"></span>
+                            </label>
+                            <span class="unit-label" id="inspectUnitLabelMI">MI</span>
+                            <input type="hidden" asp-for="NewInspection.Unit" id="inspectSelectedUnit" value="KM" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">📝 Notes (Optional)</label>
+                    <textarea asp-for="NewInspection.Notes" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <hr />
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill">💾 Save Inspection</button>
+                    <a asp-page="/Index" class="btn btn-outline-secondary px-4 rounded-pill ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateColor(val) {
+        const preview = document.getElementById('colorPreview');
+        const hexDisplay = document.getElementById('colorHexDisplay');
+        const hiddenInput = document.getElementById('colorHexInput');
+        let hex = '#FFD700';
+        if (val <= 33) {
+            if (val < 16) hex = '#FFD700';
+            else if (val < 33) hex = '#DAA520';
+            else hex = '#C8A951';
+        } else if (val <= 66) {
+            if (val < 50) hex = '#8B6508';
+            else hex = '#6B4226';
+        } else {
+            if (val < 83) hex = '#2B1B0F';
+            else hex = '#0A0A0A';
+        }
+        preview.style.background = hex;
+        hexDisplay.innerText = hex;
+        hiddenInput.value = hex;
+    }
+
+    function toggleInspectUnit() {
+        const checkbox = document.getElementById('inspectUnitToggle');
+        const hidden = document.getElementById('inspectSelectedUnit');
+        const lblKM = document.getElementById('inspectUnitLabelKM');
+        const lblMI = document.getElementById('inspectUnitLabelMI');
+        if (checkbox.checked) {
+            hidden.value = 'MI';
+            lblKM.style.fontWeight = 'normal';
+            lblMI.style.fontWeight = 'bold';
+        } else {
+            hidden.value = 'KM';
+            lblKM.style.fontWeight = 'bold';
+            lblMI.style.fontWeight = 'normal';
+        }
+    }
+</script>

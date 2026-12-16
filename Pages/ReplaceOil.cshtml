@@ -1,0 +1,233 @@
+﻿@page
+@model ReplaceOilModel
+@{
+    ViewData["Title"] = "Replace Oil";
+}
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-custom {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .page-header h2 {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+    .card-custom {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+
+    .required-star {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .tooltip-icon {
+        cursor: help;
+        color: #3b82f6;
+        margin-left: 4px;
+    }
+</style>
+
+<div class="container-custom">
+    <div class="page-header">
+        <h2>🔧 Oil Replacement</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
+    </div>
+
+    <!-- Alerts -->
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"] as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card-custom">
+        <h5 class="fw-semibold mb-3">📝 Log New Oil Replacement</h5>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <!-- Vehicle -->
+                <div class="col-12">
+                    <label class="form-label fw-semibold">
+                        🚗 Select Vehicle <span class="required-star">*</span>
+                    </label>
+                    <select asp-for="NewReplacement.VehicleId" class="form-select" required>
+                        <option value="">-- Select Vehicle --</option>
+                        @foreach (var vehicle in Model.Vehicles)
+                        {
+                            <option value="@vehicle.Id">@vehicle.FullName (@vehicle.DisplayName)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="NewReplacement.VehicleId" class="text-danger"></span>
+                </div>
+
+                <!-- Oil Brand -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        🏷️ Oil Brand / Name <span class="required-star">*</span>
+                    </label>
+                    <input asp-for="NewReplacement.OilName" class="form-control" placeholder="e.g., Castrol Magnatec" required />
+                    <span asp-validation-for="NewReplacement.OilName" class="text-danger"></span>
+                </div>
+
+                <!-- API Grade -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        📊 API Grade <span class="required-star">*</span>
+                        <span class="tooltip-icon" data-bs-toggle="tooltip" title="Higher API (e.g., SP) means full synthetic and longer intervals.">❓</span>
+                    </label>
+                    <select asp-for="NewReplacement.ApiGrade" class="form-select" required>
+                        <option value="">-- Select API --</option>
+                        <option value="SJ">SJ (Mineral)</option>
+                        <option value="SL">SL (Mineral)</option>
+                        <option value="SM">SM (Semi-Synthetic)</option>
+                        <option value="SN">SN (Semi-Synthetic)</option>
+                        <option value="SP">SP (Full Synthetic)</option>
+                        <option value="CK-4">CK-4 (Full Synthetic Diesel)</option>
+                        <option value="FA-4">FA-4 (Full Synthetic Fuel Economy)</option>
+                        <option value="GL-4">GL-4 (Gear Oil)</option>
+                        <option value="GL-5">GL-5 (Gear Oil High Pressure)</option>
+                    </select>
+                    <span asp-validation-for="NewReplacement.ApiGrade" class="text-danger"></span>
+                </div>
+
+                <!-- Viscosity -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        🌡️ Viscosity <span class="required-star">*</span>
+                        <span class="tooltip-icon" data-bs-toggle="tooltip" title="Select the viscosity grade from your oil bottle.">❓</span>
+                    </label>
+                    <select asp-for="NewReplacement.Viscosity" class="form-select" required>
+                        <option value="">-- Select Viscosity --</option>
+                        <optgroup label="SAE Engine Oil Grades">
+                            <option value="0W-16">0W-16</option>
+                            <option value="0W-20">0W-20</option>
+                            <option value="0W-30">0W-30</option>
+                            <option value="0W-40">0W-40</option>
+                            <option value="5W-20">5W-20</option>
+                            <option value="5W-30" selected>5W-30 (Most Common)</option>
+                            <option value="5W-40">5W-40</option>
+                            <option value="5W-50">5W-50</option>
+                            <option value="10W-30">10W-30</option>
+                            <option value="10W-40">10W-40</option>
+                            <option value="10W-50">10W-50</option>
+                            <option value="10W-60">10W-60</option>
+                            <option value="15W-40">15W-40</option>
+                            <option value="15W-50">15W-50</option>
+                            <option value="20W-40">20W-40</option>
+                            <option value="20W-50">20W-50</option>
+                        </optgroup>
+                        <optgroup label="ISO VG (Gearbox/Industrial)">
+                            <option value="ISO VG 32">ISO VG 32</option>
+                            <option value="ISO VG 46">ISO VG 46</option>
+                            <option value="ISO VG 68">ISO VG 68</option>
+                            <option value="ISO VG 100">ISO VG 100</option>
+                        </optgroup>
+                        <optgroup label="Other Grades">
+                            <option value="SAE 30">SAE 30</option>
+                            <option value="SAE 40">SAE 40</option>
+                            <option value="SAE 50">SAE 50</option>
+                        </optgroup>
+                    </select>
+                    <span asp-validation-for="NewReplacement.Viscosity" class="text-danger"></span>
+                </div>
+
+                <!-- Capacity -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        📦 Capacity (Liters) <span class="required-star">*</span>
+                        <span class="tooltip-icon" data-bs-toggle="tooltip" title="How much oil does your engine take? Check your manual.">❓</span>
+                    </label>
+                    <input asp-for="NewReplacement.CapacityLiters" type="number" step="0.1" class="form-control" placeholder="e.g., 4.5" required />
+                    <span asp-validation-for="NewReplacement.CapacityLiters" class="text-danger"></span>
+                </div>
+
+                <!-- Odometer -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                        📏 Odometer <span class="required-star">*</span>
+                        <span class="tooltip-icon" data-bs-toggle="tooltip" title="Read exactly from your dashboard. Use the toggle to switch KM/MI.">❓</span>
+                    </label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input asp-for="NewReplacement.OdometerReading" type="number" step="0.1" class="form-control" required />
+                        <div>
+                            <span class="unit-label" id="replaceUnitLabelKM">KM</span>
+                            <label class="unit-toggle">
+                                <input type="checkbox" id="replaceUnitToggle" onchange="toggleReplaceUnit()">
+                                <span class="unit-slider"></span>
+                            </label>
+                            <span class="unit-label" id="replaceUnitLabelMI">MI</span>
+                            <input type="hidden" asp-for="NewReplacement.Unit" id="replaceSelectedUnit" value="KM" />
+                        </div>
+                    </div>
+                    <span asp-validation-for="NewReplacement.OdometerReading" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <hr />
+                    <button type="submit" class="btn btn-success px-5 rounded-pill">✅ Log Replacement</button>
+                    <a asp-page="/Index" class="btn btn-outline-secondary px-4 rounded-pill ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleReplaceUnit() {
+        const checkbox = document.getElementById('replaceUnitToggle');
+        const hidden = document.getElementById('replaceSelectedUnit');
+        const lblKM = document.getElementById('replaceUnitLabelKM');
+        const lblMI = document.getElementById('replaceUnitLabelMI');
+        if (checkbox.checked) {
+            hidden.value = 'MI';
+            lblKM.style.fontWeight = 'normal';
+            lblMI.style.fontWeight = 'bold';
+        } else {
+            hidden.value = 'KM';
+            lblKM.style.fontWeight = 'bold';
+            lblMI.style.fontWeight = 'normal';
+        }
+    }
+
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function(el) {
+            return new bootstrap.Tooltip(el);
+        });
+    });
+</script>

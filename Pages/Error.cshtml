@@ -1,0 +1,12 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container py-5 text-center">
+    <div style="font-size: 5rem;">😵</div>
+    <h1 class="display-4">Oops! Something went wrong.</h1>
+    <p class="text-secondary">We're sorry, but an unexpected error occurred. Please try again later.</p>
+    <a asp-page="/Index" class="btn btn-primary rounded-pill px-5 py-2">Go to Dashboard</a>
+</div>

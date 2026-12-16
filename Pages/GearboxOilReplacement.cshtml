@@ -1,0 +1,144 @@
+﻿@page
+@model GearboxOilReplacementModel
+@{
+    ViewData["Title"] = "Gearbox Oil Replacement";
+}
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-custom {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .page-header h2 {
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+    .card-custom {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+</style>
+
+<div class="container-custom">
+    <div class="page-header">
+        <h2>⚙️ Gearbox Oil Replacement</h2>
+        <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"] as string))
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card-custom">
+        <h5 class="fw-semibold mb-3">📝 Log Gearbox Oil Replacement</h5>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">🚗 Select Vehicle</label>
+                    <select asp-for="NewReplacement.VehicleId" class="form-select" required>
+                        <option value="">-- Select Vehicle --</option>
+                        @foreach (var vehicle in Model.Vehicles)
+                        {
+                            <option value="@vehicle.Id">@vehicle.FullName (@vehicle.DisplayName)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="NewReplacement.VehicleId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">🏷️ Brand</label>
+                    <input asp-for="NewReplacement.Brand" class="form-control" required />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">🛢️ Oil Type</label>
+                    <select asp-for="NewReplacement.OilType" class="form-select" required>
+                        <option value="">-- Select --</option>
+                        <option value="Manual">Manual</option>
+                        <option value="Automatic">Automatic</option>
+                        <option value="CVT">CVT</option>
+                        <option value="DCT">DCT (Dual-Clutch)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">🌡️ Viscosity</label>
+                    <input asp-for="NewReplacement.Viscosity" class="form-control" placeholder="e.g., 75W-90, ATF, CVTF" required />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">📦 Capacity (Liters)</label>
+                    <input asp-for="NewReplacement.CapacityLiters" type="number" step="0.1" class="form-control" required />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">📏 Odometer</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input asp-for="NewReplacement.OdometerReading" type="number" step="0.1" class="form-control" required />
+                        <div>
+                            <span class="unit-label" id="replaceUnitLabelKM">KM</span>
+                            <label class="unit-toggle">
+                                <input type="checkbox" id="replaceUnitToggle" onchange="toggleReplaceUnit()">
+                                <span class="unit-slider"></span>
+                            </label>
+                            <span class="unit-label" id="replaceUnitLabelMI">MI</span>
+                            <input type="hidden" asp-for="NewReplacement.Unit" id="replaceSelectedUnit" value="KM" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <hr />
+                    <button type="submit" class="btn btn-success px-5 rounded-pill">✅ Log Replacement</button>
+                    <a asp-page="/Index" class="btn btn-outline-secondary px-4 rounded-pill ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleReplaceUnit() {
+        const checkbox = document.getElementById('replaceUnitToggle');
+        const hidden = document.getElementById('replaceSelectedUnit');
+        const lblKM = document.getElementById('replaceUnitLabelKM');
+        const lblMI = document.getElementById('replaceUnitLabelMI');
+        if (checkbox.checked) {
+            hidden.value = 'MI';
+            lblKM.style.fontWeight = 'normal';
+            lblMI.style.fontWeight = 'bold';
+        } else {
+            hidden.value = 'KM';
+            lblKM.style.fontWeight = 'bold';
+            lblMI.style.fontWeight = 'normal';
+        }
+    }
+</script>
