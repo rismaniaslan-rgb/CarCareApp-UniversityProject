@@ -20,7 +20,7 @@ namespace CarCareApp.Pages
         }
 
         [BindProperty]
-        public ClutchInspection NewInspection { get; set; } = new ClutchInspection();
+        public ClutchInspection NewInspection { get; set; } = new ClutchInspection { BitePoint = 50 };
 
         public List<Vehicle> Vehicles { get; set; } = new();
         public ClutchReplacement? LatestReplacement { get; set; }

@@ -213,6 +213,8 @@ namespace CarCareApp.Pages
 
         private async Task LoadOilData()
         {
+            if (DefaultVehicle is null) return;
+
             var replacements = await _db.OilReplacements
                 .Where(r => r.VehicleId == DefaultVehicle.Id && !r.IsDeleted)
                 .OrderBy(r => r.ReplacementDate)
@@ -253,6 +255,8 @@ namespace CarCareApp.Pages
 
         private async Task LoadBrakeData()
         {
+            if (DefaultVehicle is null) return;
+
             var replacement = await _db.BrakeReplacements
                 .Where(r => r.VehicleId == DefaultVehicle.Id && !r.IsDeleted)
                 .OrderByDescending(r => r.ReplacementDate)
@@ -288,6 +292,8 @@ namespace CarCareApp.Pages
 
         private async Task LoadTireData()
         {
+            if (DefaultVehicle is null) return;
+
             var replacement = await _db.TireReplacements
                 .Where(r => r.VehicleId == DefaultVehicle.Id && !r.IsDeleted)
                 .OrderByDescending(r => r.ReplacementDate)
@@ -326,6 +332,8 @@ namespace CarCareApp.Pages
 
         private async Task LoadGearboxData()
         {
+            if (DefaultVehicle is null) return;
+
             // Gearbox Oil
             var oilReplacement = await _db.GearboxOilReplacements
                 .Where(r => r.VehicleId == DefaultVehicle.Id && !r.IsDeleted)
@@ -399,6 +407,8 @@ namespace CarCareApp.Pages
 
         private async Task LoadBatteryData()
         {
+            if (DefaultVehicle is null) return;
+
             var replacement = await _db.BatteryReplacements
                 .Where(r => r.VehicleId == DefaultVehicle.Id && !r.IsDeleted)
                 .OrderByDescending(r => r.ReplacementDate)
@@ -434,6 +444,8 @@ namespace CarCareApp.Pages
 
         private async Task LoadCoolantData()
         {
+            if (DefaultVehicle is null) return;
+
             var replacement = await _db.CoolantReplacements
                 .Where(r => r.VehicleId == DefaultVehicle.Id && !r.IsDeleted)
                 .OrderByDescending(r => r.ReplacementDate)
@@ -468,6 +480,8 @@ namespace CarCareApp.Pages
 
         private async Task GenerateAndSaveNotifications()
         {
+            if (DefaultVehicle is null) return;
+
             var existing = await _db.Notifications.ToListAsync();
             int vid = DefaultVehicle.Id;
             string vname = DefaultVehicle.FullName;

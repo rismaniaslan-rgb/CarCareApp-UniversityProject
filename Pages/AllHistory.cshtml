@@ -299,7 +299,6 @@
         var tbody = document.getElementById('detailTableBody');
         tbody.innerHTML = '';
 
-        // Build fields based on component + type
         var fields = [];
 
         if (component === 'Oil') {
@@ -396,7 +395,7 @@
                     { label: 'Component', value: item.component },
                     { label: 'Odometer', value: item.odometer },
                     { label: 'Level', value: item.gearboxOilLevel || 'N/A' },
-                    { label: 'Color', value: item.gearboxOilColorHex || 'N/A' },
+                    { label: 'Color', value: item.gearboxOilColorHex || 'N/A', isColor: true },
                     { label: 'Smell', value: item.gearboxOilSmell || 'N/A' },
                     { label: 'Condition', value: item.gearboxOilCondition || 'N/A' },
                     { label: 'Status', value: item.status || 'N/A' },
@@ -428,9 +427,60 @@
                     { label: 'Notes', value: item.notes || '—' }
                 ];
             }
+        } else if (component === 'Battery') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Brand', value: item.batteryBrand || 'N/A' },
+                    { label: 'Type', value: item.batteryType || 'N/A' },
+                    { label: 'Capacity', value: item.batteryCapacityAh ? item.batteryCapacityAh + ' Ah' : 'N/A' },
+                    { label: 'Rated CCA', value: item.batteryRatedCCA ? item.batteryRatedCCA + ' CCA' : 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Voltage', value: item.batteryVoltage ? item.batteryVoltage + ' V' : 'N/A' },
+                    { label: 'Measured CCA', value: item.batteryMeasuredCCA ? item.batteryMeasuredCCA + ' CCA' : 'N/A' },
+                    { label: 'Corrosion', value: (item.batteryHasCorrosion === null || item.batteryHasCorrosion === undefined) ? 'N/A' : (item.batteryHasCorrosion ? 'Yes' : 'No') },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
+        } else if (component === 'Coolant') {
+            if (type === 'Replacement') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Brand', value: item.coolantBrand || 'N/A' },
+                    { label: 'Color', value: item.coolantColor || 'N/A' },
+                    { label: 'Type', value: item.coolantType || 'N/A' },
+                    { label: 'Capacity', value: item.coolantCapacityLiters ? item.coolantCapacityLiters + ' L' : 'N/A' },
+                    { label: 'Dilution', value: item.coolantDilution || 'N/A' }
+                ];
+            } else if (type === 'Inspection') {
+                fields = [
+                    { label: 'Date', value: new Date(item.date).toLocaleString() },
+                    { label: 'Vehicle', value: item.vehicleName },
+                    { label: 'Component', value: item.component },
+                    { label: 'Odometer', value: item.odometer },
+                    { label: 'Level', value: item.coolantLevel || 'N/A' },
+                    { label: 'Color Condition', value: item.coolantColorCondition || 'N/A' },
+                    { label: 'pH Condition', value: item.coolantPhCondition || 'N/A' },
+                    { label: 'Freeze Point', value: item.coolantFreezePoint ? item.coolantFreezePoint + '°C' : 'N/A' },
+                    { label: 'Status', value: item.status || 'N/A' },
+                    { label: 'Notes', value: item.notes || '—' }
+                ];
+            }
         }
 
-        // Build rows
         fields.forEach(f => {
             var row = document.createElement('tr');
             var labelCell = document.createElement('td');

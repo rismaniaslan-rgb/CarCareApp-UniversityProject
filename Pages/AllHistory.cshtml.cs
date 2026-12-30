@@ -27,7 +27,6 @@ namespace CarCareApp.Pages
         {
             var items = new List<HistoryItem>();
 
-            // Get current user (default)
             var user = await _db.Users.FirstOrDefaultAsync();
             if (user == null) return;
 
@@ -132,7 +131,8 @@ namespace CarCareApp.Pages
                     VehicleName = brakeInsp.Vehicle?.FullName ?? "Deleted",
                     Status = status,
                     CurrentThickness = brakeInsp.CurrentThickness,
-                    WearPattern = brakeInsp.WearPattern
+                    WearPattern = brakeInsp.WearPattern,
+                    Notes = brakeInsp.Notes
                 });
             }
 
@@ -185,7 +185,8 @@ namespace CarCareApp.Pages
                     FrontPressure = tireInsp.FrontPressure,
                     RearPressure = tireInsp.RearPressure,
                     WasRotated = tireInsp.WasRotated,
-                    RotationPattern = tireInsp.RotationPattern
+                    RotationPattern = tireInsp.RotationPattern,
+                    Notes = tireInsp.Notes
                 });
             }
 
@@ -234,8 +235,10 @@ namespace CarCareApp.Pages
                     VehicleName = insp.Vehicle?.FullName ?? "Deleted",
                     Status = status,
                     GearboxOilLevel = insp.OilLevel,
+                    GearboxOilColorHex = insp.OilColorHex,
                     GearboxOilSmell = insp.OilSmell,
-                    GearboxOilCondition = insp.OilCondition
+                    GearboxOilCondition = insp.OilCondition,
+                    Notes = insp.Notes
                 });
             }
 
@@ -284,7 +287,8 @@ namespace CarCareApp.Pages
                     BitePoint = insp.BitePoint,
                     PedalFeel = insp.PedalFeel,
                     IsSlipping = insp.IsSlipping,
-                    ClutchNoise = insp.Noise
+                    ClutchNoise = insp.Noise,
+                    Notes = insp.Notes
                 });
             }
 
@@ -304,7 +308,11 @@ namespace CarCareApp.Pages
                     Date = rep.ReplacementDate,
                     Odometer = $"{rep.OdometerReading} {rep.Unit}",
                     VehicleName = rep.Vehicle?.FullName ?? "Deleted",
-                    Details = $"{rep.Brand} ({rep.Type}) • {rep.CapacityAh}Ah • {rep.RatedCCA} CCA"
+                    Details = $"{rep.Brand} ({rep.Type}) • {rep.CapacityAh}Ah • {rep.RatedCCA} CCA",
+                    BatteryBrand = rep.Brand,
+                    BatteryType = rep.Type,
+                    BatteryCapacityAh = rep.CapacityAh,
+                    BatteryRatedCCA = rep.RatedCCA
                 });
             }
 
@@ -326,7 +334,11 @@ namespace CarCareApp.Pages
                     Odometer = $"{check.OdometerReading} {check.Unit}",
                     VehicleName = check.Vehicle?.FullName ?? "Deleted",
                     Status = status,
-                    Details = $"{check.Voltage}V • CCA: {(check.MeasuredCCA.HasValue ? check.MeasuredCCA.Value.ToString() : "N/A")} • Corrosion: {(check.HasCorrosion ? "Yes" : "No")}"
+                    Details = $"{check.Voltage}V • CCA: {(check.MeasuredCCA.HasValue ? check.MeasuredCCA.Value.ToString() : "N/A")} • Corrosion: {(check.HasCorrosion ? "Yes" : "No")}",
+                    BatteryVoltage = check.Voltage,
+                    BatteryMeasuredCCA = check.MeasuredCCA,
+                    BatteryHasCorrosion = check.HasCorrosion,
+                    Notes = check.Notes
                 });
             }
 
@@ -346,7 +358,12 @@ namespace CarCareApp.Pages
                     Date = rep.ReplacementDate,
                     Odometer = $"{rep.OdometerReading} {rep.Unit}",
                     VehicleName = rep.Vehicle?.FullName ?? "Deleted",
-                    Details = $"{rep.Brand} ({rep.Color}) • {rep.Type} • {rep.Dilution} • {rep.CapacityLiters}L"
+                    Details = $"{rep.Brand} ({rep.Color}) • {rep.Type} • {rep.Dilution} • {rep.CapacityLiters}L",
+                    CoolantBrand = rep.Brand,
+                    CoolantColor = rep.Color,
+                    CoolantType = rep.Type,
+                    CoolantCapacityLiters = rep.CapacityLiters,
+                    CoolantDilution = rep.Dilution
                 });
             }
 
@@ -368,10 +385,15 @@ namespace CarCareApp.Pages
                     Odometer = $"{insp.OdometerReading} {insp.Unit}",
                     VehicleName = insp.Vehicle?.FullName ?? "Deleted",
                     Status = status,
-                    Details = $"Level: {insp.Level} • Color: {insp.ColorCondition} • pH: {insp.PhCondition} • Freeze: {(insp.FreezePoint.HasValue ? insp.FreezePoint.Value.ToString() + "°C" : "N/A")}"
+                    Details = $"Level: {insp.Level} • Color: {insp.ColorCondition} • pH: {insp.PhCondition} • Freeze: {(insp.FreezePoint.HasValue ? insp.FreezePoint.Value.ToString() + "°C" : "N/A")}",
+                    CoolantLevel = insp.Level,
+                    CoolantColorCondition = insp.ColorCondition,
+                    CoolantPhCondition = insp.PhCondition,
+                    CoolantFreezePoint = insp.FreezePoint,
+                    Notes = insp.Notes
                 });
             }
-            // Sort all items by date descending
+
             HistoryItems = items.OrderByDescending(i => i.Date).ToList();
         }
     }
@@ -420,6 +442,7 @@ namespace CarCareApp.Pages
         public string? GearboxOilViscosity { get; set; }
         public double? GearboxOilCapacity { get; set; }
         public string? GearboxOilLevel { get; set; }
+        public string? GearboxOilColorHex { get; set; }
         public string? GearboxOilSmell { get; set; }
         public string? GearboxOilCondition { get; set; }
 
@@ -431,7 +454,26 @@ namespace CarCareApp.Pages
         public bool? IsSlipping { get; set; }
         public string? ClutchNoise { get; set; }
 
-        // Additional properties can be added as needed for other components
+        // ---- Battery ----
+        public string? BatteryBrand { get; set; }
+        public string? BatteryType { get; set; }
+        public int? BatteryCapacityAh { get; set; }
+        public int? BatteryRatedCCA { get; set; }
+        public double? BatteryVoltage { get; set; }
+        public int? BatteryMeasuredCCA { get; set; }
+        public bool? BatteryHasCorrosion { get; set; }
+
+        // ---- Coolant ----
+        public string? CoolantBrand { get; set; }
+        public string? CoolantColor { get; set; }
+        public string? CoolantType { get; set; }
+        public double? CoolantCapacityLiters { get; set; }
+        public string? CoolantDilution { get; set; }
+        public string? CoolantLevel { get; set; }
+        public string? CoolantColorCondition { get; set; }
+        public string? CoolantPhCondition { get; set; }
+        public double? CoolantFreezePoint { get; set; }
+
         public string? Notes { get; set; }
     }
 }

@@ -29,7 +29,6 @@ namespace CarCareApp.Pages
 
         public async Task<IActionResult> OnGetAsync()
         {
-            // Load vehicles for the current user (default user)
             var user = await _db.Users.FirstOrDefaultAsync();
             if (user == null)
                 return RedirectToPage("/Setup");
@@ -44,31 +43,19 @@ namespace CarCareApp.Pages
 
         public async Task<IActionResult> OnPostAsync()
         {
-
-            // After saving the replacement
-            var vehicle = await _db.Vehicles.FindAsync(NewReplacement.VehicleId);
-            if (vehicle != null)
-            {
-                double newOdometerKm = NewReplacement.Unit == "MI"
-                    ? NewReplacement.OdometerReading * 1.609
-                    : NewReplacement.OdometerReading;
-                if (newOdometerKm > vehicle.CurrentOdometer)
-                    vehicle.CurrentOdometer = newOdometerKm;
-                await _db.SaveChangesAsync();
-            }
             // Remove navigation property validation
             ModelState.Remove("NewReplacement.Vehicle");
             ModelState.Remove("NewReplacement.Inspections");
 
+            // Validate BEFORE touching the vehicle odometer
             if (!ModelState.IsValid)
             {
                 var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
                 TempData["ErrorMessage"] = $"Validation failed: {string.Join("; ", errors)}";
-                await OnGetAsync(); // reload vehicles
+                await OnGetAsync();
                 return Page();
             }
 
-            // Set replacement date to current UTC time
             NewReplacement.ReplacementDate = DateTime.UtcNow;
 
             _db.OilReplacements.Add(NewReplacement);
@@ -76,6 +63,21 @@ namespace CarCareApp.Pages
 
             if (saved > 0)
             {
+                // ---- Update vehicle odometer (only after successful save) ----
+                var vehicle = await _db.Vehicles.FindAsync(NewReplacement.VehicleId);
+                if (vehicle != null)
+                {
+                    double newOdometerKm = NewReplacement.Unit == "MI"
+                        ? NewReplacement.OdometerReading * 1.609
+                        : NewReplacement.OdometerReading;
+                    if (newOdometerKm > vehicle.CurrentOdometer)
+                    {
+                        vehicle.CurrentOdometer = newOdometerKm;
+                        await _db.SaveChangesAsync();
+                    }
+                }
+                // --------------------------------
+
                 TempData["SuccessMessage"] = $"✅ Oil replacement logged for vehicle: {NewReplacement.VehicleId}";
                 return RedirectToPage("/Index");
             }

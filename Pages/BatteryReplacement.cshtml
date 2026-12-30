@@ -1,79 +1,19 @@
 ﻿@page
-@model BatteryReplacementModel
+@model BrakeReplacementModel
 @{
-    ViewData["Title"] = "Battery Replacement";
+    ViewData["Title"] = "Brake Replacement";
 }
 
-<style>
-    body {
-        background: #f4f7fc;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    .container-custom {
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 20px;
-    }
-
-    .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 24px;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-        .page-header h2 {
-            font-weight: 700;
-            color: #0f172a;
-            margin: 0;
-        }
-
-    .card-custom {
-        background: white;
-        border-radius: 20px;
-        padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        border: 1px solid #f1f5f9;
-    }
-
-    .required-star {
-        color: #dc2626;
-        font-weight: 700;
-    }
-
-    .tooltip-icon {
-        cursor: help;
-        color: #3b82f6;
-        margin-left: 4px;
-    }
-</style>
-
-<div class="container-custom">
+<div class="page-container">
     <div class="page-header">
-        <h2>🔋 Battery Replacement</h2>
+        <h2>🔧 Brake Replacement</h2>
         <a asp-page="/Index" class="btn btn-outline-secondary rounded-pill">⬅ Dashboard</a>
     </div>
 
-    @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"] as string))
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
+    <partial name="_Alerts" />
 
     <div class="card-custom">
-        <h5 class="fw-semibold mb-3">📝 Log New Battery Installation</h5>
+        <h5 class="fw-semibold mb-3">📝 Log Brake Pad Replacement</h5>
         <form method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
@@ -92,32 +32,22 @@
 
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">🏷️ Brand <span class="required-star">*</span></label>
-                    <input asp-for="NewReplacement.Brand" class="form-control" placeholder="e.g., Bosch, Varta, Exide" required />
-                    <span asp-validation-for="NewReplacement.Brand" class="text-danger"></span>
+                    <input asp-for="NewReplacement.Brand" class="form-control" required />
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold">🔋 Type <span class="required-star">*</span></label>
+                    <label class="form-label fw-semibold">Type <span class="required-star">*</span></label>
                     <select asp-for="NewReplacement.Type" class="form-select" required>
                         <option value="">-- Select Type --</option>
-                        <option value="Lead-Acid">Lead-Acid</option>
-                        <option value="AGM">AGM</option>
-                        <option value="EFB">EFB</option>
-                        <option value="Lithium">Lithium</option>
+                        <option value="Ceramic">Ceramic</option>
+                        <option value="Semi-Metallic">Semi-Metallic</option>
+                        <option value="Organic">Organic</option>
                     </select>
-                    <span asp-validation-for="NewReplacement.Type" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold">📊 Capacity (Ah) <span class="required-star">*</span></label>
-                    <input asp-for="NewReplacement.CapacityAh" type="number" class="form-control" placeholder="e.g., 60, 72, 95" required />
-                    <span asp-validation-for="NewReplacement.CapacityAh" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label fw-semibold">⚡ Rated CCA <span class="required-star">*</span></label>
-                    <input asp-for="NewReplacement.RatedCCA" type="number" class="form-control" placeholder="e.g., 600, 720, 850" required />
-                    <span asp-validation-for="NewReplacement.RatedCCA" class="text-danger"></span>
+                    <label class="form-label fw-semibold">Initial Thickness (mm) <span class="required-star">*</span></label>
+                    <input asp-for="NewReplacement.InitialThickness" type="number" step="0.1" class="form-control" placeholder="e.g., 10.0" required />
                 </div>
 
                 <div class="col-md-6">
@@ -125,16 +55,15 @@
                     <div class="d-flex align-items-center gap-3">
                         <input asp-for="NewReplacement.OdometerReading" type="number" step="0.1" class="form-control" required />
                         <div>
-                            <span class="unit-label" id="replaceUnitLabelKM">KM</span>
+                            <span class="unit-label">KM</span>
                             <label class="unit-toggle">
-                                <input type="checkbox" id="replaceUnitToggle" onchange="toggleReplaceUnit()">
+                                <input type="checkbox" />
                                 <span class="unit-slider"></span>
                             </label>
-                            <span class="unit-label" id="replaceUnitLabelMI">MI</span>
-                            <input type="hidden" asp-for="NewReplacement.Unit" id="replaceSelectedUnit" value="KM" />
+                            <span class="unit-label">MI</span>
+                            <input type="hidden" asp-for="NewReplacement.Unit" value="KM" />
                         </div>
                     </div>
-                    <span asp-validation-for="NewReplacement.OdometerReading" class="text-danger"></span>
                 </div>
 
                 <div class="col-12">
@@ -146,21 +75,3 @@
         </form>
     </div>
 </div>
-
-<script>
-    function toggleReplaceUnit() {
-        const checkbox = document.getElementById('replaceUnitToggle');
-        const hidden = document.getElementById('replaceSelectedUnit');
-        const lblKM = document.getElementById('replaceUnitLabelKM');
-        const lblMI = document.getElementById('replaceUnitLabelMI');
-        if (checkbox.checked) {
-            hidden.value = 'MI';
-            lblKM.style.fontWeight = 'normal';
-            lblMI.style.fontWeight = 'bold';
-        } else {
-            hidden.value = 'KM';
-            lblKM.style.fontWeight = 'bold';
-            lblMI.style.fontWeight = 'normal';
-        }
-    }
-</script>

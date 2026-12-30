@@ -28,7 +28,6 @@ namespace CarCareApp.Pages
 
         public async Task<IActionResult> OnGetAsync()
         {
-            // If user already has a vehicle, redirect to dashboard
             var hasVehicle = await _db.Vehicles.AnyAsync(v => !v.IsDeleted);
             if (hasVehicle)
             {
@@ -51,34 +50,31 @@ namespace CarCareApp.Pages
                 return Page();
             }
 
-            // Check if a user already exists (should not, but just in case)
+            // User: create new, or update existing with the submitted values
             var existingUser = await _db.Users.FirstOrDefaultAsync();
             if (existingUser != null)
             {
-                // Use existing user
+                existingUser.FirstName = NewUser.FirstName;
+                existingUser.LastName = NewUser.LastName;
                 NewUser.Id = existingUser.Id;
-                NewUser.FirstName = NewUser.FirstName;
-                NewUser.LastName = NewUser.LastName;
-                NewUser.CreatedDate = existingUser.CreatedDate;
+                await _db.SaveChangesAsync();
             }
             else
             {
-                // Create new user
                 NewUser.CreatedDate = DateTime.UtcNow;
                 _db.Users.Add(NewUser);
                 await _db.SaveChangesAsync();
             }
 
-            // Now create vehicle
+            // Vehicle
             NewVehicle.UserId = NewUser.Id;
             NewVehicle.CreatedDate = DateTime.UtcNow;
-            NewVehicle.IsDefault = true; // first vehicle becomes default
+            NewVehicle.IsDefault = true;
             NewVehicle.IsDeleted = false;
 
             _db.Vehicles.Add(NewVehicle);
             await _db.SaveChangesAsync();
 
-            // Redirect to dashboard
             return RedirectToPage("/Index");
         }
     }

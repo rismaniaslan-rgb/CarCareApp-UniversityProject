@@ -252,28 +252,18 @@
                                     }
                                 </div>
                                 <div class="d-flex gap-1">
-                                    <!-- Activate button -->
-                                    <!--
-                                    <button class="btn btn-sm @(vehicle.IsDefault ? "btn-success" : "btn-outline-secondary")" onclick="activateVehicle(@vehicle.Id)">
-                                        # Delete this@if (vehicle.IsDefault)
-                                        {
-                                            <span>✅ Active</span>
-                                        }
-                                        else
-                                        {
-                                            <span>🔘 Activate</span>
-                                        }
-                                    </button> -->
-                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteVehicle(@vehicle.Id)">🗑</button> 
+                                    <button class="btn btn-sm @(vehicle.IsDefault ? "btn-success" : "btn-outline-secondary")"
+                                            onclick="activateVehicle(@vehicle.Id)"
+                                            disabled="@(vehicle.IsDefault)">
+                                        @(vehicle.IsDefault ? "✅ Active" : "🔘 Activate")
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteVehicle(@vehicle.Id)">🗑</button>
                                 </div>
                             </div>
                             <div class="mt-2">
                                 <span class="vehicle-detail">@vehicle.Year</span>
                                 <span class="vehicle-detail mx-2">•</span>
                                 <span class="vehicle-detail">@vehicle.Make @vehicle.Model</span>
-                            </div>
-                            <div class="mt-1 vehicle-detail">
-                                <i>📏</i> @(ViewData["TotalOdometer"] ?? "0") km
                             </div>
                             <div class="mt-1 vehicle-detail">
                                 <i>📏</i> @vehicle.CurrentOdometer KM

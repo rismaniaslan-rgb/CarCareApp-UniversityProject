@@ -1,6 +1,5 @@
 ﻿@page
 @model IndexModel
-@using CarCareApp.Models
 
 @{
     ViewData["Title"] = "Dashboard";
@@ -14,187 +13,8 @@
 }
 
 <style>
-    /* ===== DYNAMIC THEME STYLES ===== */
-    .theme-morning {
-        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 40%, #7dd3fc 100%);
-        min-height: 100vh;
-    }
-
-        .theme-morning .stat-card {
-            background: rgba(255,255,255,0.85);
-        }
-
-        .theme-morning .chart-card {
-            background: rgba(255,255,255,0.7);
-        }
-
-        .theme-morning .greeting-text {
-            color: #0369a1;
-        }
-
-        .theme-morning .greeting-emoji {
-            color: #f59e0b;
-        }
-
-        .theme-morning .menu-btn {
-            color: #1e293b;
-        }
-
-    .theme-afternoon {
-        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 40%, #fcd34d 100%);
-        min-height: 100vh;
-    }
-
-        .theme-afternoon .stat-card {
-            background: rgba(255,255,255,0.85);
-        }
-
-        .theme-afternoon .chart-card {
-            background: rgba(255,255,255,0.7);
-        }
-
-        .theme-afternoon .greeting-text {
-            color: #b45309;
-        }
-
-        .theme-afternoon .greeting-emoji {
-            color: #f59e0b;
-        }
-
-        .theme-afternoon .menu-btn {
-            color: #1e293b;
-        }
-
-    .theme-evening {
-        background: linear-gradient(135deg, #fed7aa 0%, #fdba74 40%, #fb923c 100%);
-        min-height: 100vh;
-    }
-
-        .theme-evening .stat-card {
-            background: rgba(255,255,255,0.85);
-        }
-
-        .theme-evening .chart-card {
-            background: rgba(255,255,255,0.7);
-        }
-
-        .theme-evening .greeting-text {
-            color: #9a3412;
-        }
-
-        .theme-evening .greeting-emoji {
-            color: #d97706;
-        }
-
-        .theme-evening .menu-btn {
-            color: #1e293b;
-        }
-
-    .theme-night {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 40%, #020617 100%);
-        min-height: 100vh;
-    }
-
-        .theme-night .stat-card {
-            background: rgba(30,41,59,0.85);
-            border-color: rgba(71,85,105,0.3);
-            color: #f1f5f9;
-        }
-
-            .theme-night .stat-card .stat-label {
-                color: #94a3b8;
-            }
-
-            .theme-night .stat-card .stat-number {
-                color: #f1f5f9;
-            }
-
-        .theme-night .chart-card {
-            background: rgba(30,41,59,0.7);
-            border-color: rgba(71,85,105,0.3);
-        }
-
-            .theme-night .chart-card .chart-label {
-                color: #f1f5f9;
-            }
-
-            .theme-night .chart-card .chart-sub {
-                color: #94a3b8;
-            }
-
-        .theme-night .service-item {
-            border-color: rgba(71,85,105,0.3);
-        }
-
-            .theme-night .service-item .service-name {
-                color: #f1f5f9;
-            }
-
-            .theme-night .service-item .service-due {
-                background: rgba(71,85,105,0.5);
-                color: #94a3b8;
-            }
-
-        .theme-night .diagnostic-item {
-            background: rgba(30,41,59,0.5);
-            color: #f1f5f9;
-        }
-
-            .theme-night .diagnostic-item .text-secondary {
-                color: #94a3b8 !important;
-            }
-
-        .theme-night .quick-btn {
-            background: rgba(30,41,59,0.7);
-            border-color: rgba(71,85,105,0.3);
-            color: #f1f5f9;
-        }
-
-            .theme-night .quick-btn:hover {
-                background: rgba(30,41,59,0.9);
-                border-color: #94a3b8;
-            }
-
-        .theme-night .greeting-text {
-            color: #93c5fd;
-        }
-
-        .theme-night .greeting-emoji {
-            color: #fbbf24;
-        }
-
-        .theme-night .greeting-sub {
-            color: #94a3b8;
-        }
-
-        .theme-night .menu-btn {
-            color: #f1f5f9;
-        }
-
-        .theme-night .vehicle-selector {
-            background: rgba(30,41,59,0.5);
-            border-color: rgba(71,85,105,0.3);
-            color: #f1f5f9;
-        }
-
-            .theme-night .vehicle-selector .vehicle-detail {
-                color: #94a3b8;
-            }
 
     /* ===== BASE STYLES ===== */
-    .menu-btn {
-        background: none;
-        border: none;
-        font-size: 2rem;
-        cursor: pointer;
-        padding: 0 10px;
-        z-index: 1050;
-        transition: color 0.3s ease;
-        position: fixed;
-        top: 12px;
-        left: 12px;
-    }
-
     .stat-card {
         background: rgba(255,255,255,0.85);
         backdrop-filter: blur(10px);
@@ -409,13 +229,13 @@
             color: #64748b;
         }
 
-    .header-clock {
+    .greeting-clock {
         font-family: 'Orbitron', 'Courier New', monospace;
         text-align: right;
         flex-shrink: 0;
     }
 
-        .header-clock #headerClock {
+        .greeting-clock #greetingClock {
             font-size: 1.3rem;
             font-weight: 700;
             color: #0f172a;
@@ -427,7 +247,7 @@
             transition: background 0.3s ease, color 0.3s ease;
         }
 
-        .header-clock #headerDate {
+        .greeting-clock #greetingDate {
             font-size: 0.65rem;
             color: #64748b;
             font-family: 'Segoe UI', sans-serif;
@@ -435,7 +255,6 @@
             margin-top: 2px;
             transition: color 0.3s ease;
         }
-
     .no-vehicle-state {
         text-align: center;
         padding: 4rem 2rem;
@@ -544,6 +363,7 @@
     @@media (max-width: 768px) {
         .pie-grid {
             grid-template-columns: 1fr;
+            grid-template-columns: 1fr;
         }
 
         .greeting-section {
@@ -595,9 +415,6 @@
         }
     }
 </style>
-
-<!-- Hamburger -->
-<button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">☰</button>
 
 <!-- MAIN CONTENT -->
 <div class="container-fluid px-3 px-md-4 py-4" style="min-height:100vh; width:100%;">
@@ -661,8 +478,8 @@
             </div>
 
             <div class="header-clock">
-                <div id="headerClock">00:00:00</div>
-                <div id="headerDate">Loading...</div>
+                <div id="greetingClock">00:00:00</div>
+                <div id="greetingDate">Loading...</div>
             </div>
         </div>
 
@@ -803,11 +620,11 @@
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
-            const clockEl = document.getElementById('headerClock');
+            const clockEl = document.getElementById('greetingClock');
             if (clockEl) clockEl.textContent = hours + ':' + minutes + ':' + seconds;
 
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const dateEl = document.getElementById('headerDate');
+            const dateEl = document.getElementById('greetingDate');
             if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', options);
         }
         updateHeaderClock();
@@ -828,7 +645,7 @@
                 ctx.save();
                 const percent = chart.data.datasets[0].data[0];
                 const color = getColor(percent);
-
+                
                 ctx.beginPath();
                 ctx.arc(width / 2, height / 2, 28, 0, 2 * Math.PI);
                 ctx.fillStyle = 'rgba(255,255,255,0.9)';

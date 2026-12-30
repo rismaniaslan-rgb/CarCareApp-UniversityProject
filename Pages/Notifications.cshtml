@@ -50,6 +50,11 @@
             border-color: #e2e8f0;
         }
 
+        .notif-card.unread {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+        }
+
         .notif-card .notif-content {
             flex: 1;
         }
@@ -128,7 +133,7 @@
 
             @foreach (var notif in Model.AllNotifications.OrderByDescending(n => n.CreatedDate))
             {
-                <div class="notif-card @(notif.IsRead ? "bg-white" : "bg-blue-50")">
+                <div class="notif-card @(notif.IsRead ? "" : "unread")">
                     <div class="notif-content">
                         <div class="notif-title">
                             @notif.Title

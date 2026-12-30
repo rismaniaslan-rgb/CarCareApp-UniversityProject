@@ -222,38 +222,17 @@
                     </div>
                 </div>
 
-                <div class="col-12" id="rotationPatternDiv" style="display:none;">
+                <div class="col-12" id="rotationPatternDiv" style="display:@(Model.NewInspection.WasRotated ? "block" : "none");">
                     <label class="form-label fw-semibold">Rotation Pattern</label>
-                    <select asp-for="NewInspection.RotationPattern" class="form-select">
+                    <select asp-for="NewInspection.RotationPattern" class="form-select" id="rotationPatternSelect">
                         <option value="">-- Select --</option>
                         <option value="Standard">Standard (Front → Back, Back → Front)</option>
                         <option value="X-Pattern">X-Pattern (Front Left → Rear Right, etc.)</option>
                         <option value="Spare">Spare Tire Included</option>
                     </select>
 
-                    <!-- Visual Rotation Guide -->
-                    <div class="rotation-guide mt-3">
-                        <h6 class="fw-semibold">🔄 Rotation Guide</h6>
-                        <p class="text-secondary small">How to rotate your tires (standard pattern):</p>
-                        <table>
-                            <tr>
-                                <td>⬆️ FL</td>
-                                <td>➡️</td>
-                                <td>⬆️ FR</td>
-                            </tr>
-                            <tr>
-                                <td colspan="3">↓ ↓</td>
-                            </tr>
-                            <tr>
-                                <td>⬇️ RL</td>
-                                <td>⬅️</td>
-                                <td>⬇️ RR</td>
-                            </tr>
-                            <tr>
-                                <td colspan="3"><small class="text-secondary">Move Front tires straight back, Rear tires straight forward.</small></td>
-                            </tr>
-                        </table>
-                    </div>
+                    <!-- Visual Rotation Guide (JS injects the diagram) -->
+                    <div class="rotation-guide mt-3" id="rotationGuideVisual"></div>
                 </div>
 
                 <!-- Notes -->
@@ -273,13 +252,22 @@
 </div>
 
 <script>
-    // Show/hide rotation pattern based on checkbox
-    document.addEventListener('DOMContentLoaded', function() {
+    // Show/hide rotation panel based on checkbox
+    document.addEventListener('DOMContentLoaded', function () {
         const checkbox = document.querySelector('input[name="NewInspection.WasRotated"]');
         const div = document.getElementById('rotationPatternDiv');
-        checkbox.addEventListener('change', function() {
+        const patternSelect = document.getElementById('rotationPatternSelect');
+
+        checkbox.addEventListener('change', function () {
             div.style.display = this.checked ? 'block' : 'none';
         });
+
+        if (patternSelect) {
+            updateRotationGuide(patternSelect.value);
+            patternSelect.addEventListener('change', function () {
+                updateRotationGuide(this.value);
+            });
+        }
     });
 
     function toggleInspectUnit() {
@@ -297,54 +285,48 @@
             lblMI.style.fontWeight = 'normal';
         }
     }
-        // ... existing toggle function ...
 
-        // ===== ROTATION GUIDE =====
-        function updateRotationGuide(pattern) {
-            const guideDiv = document.getElementById('rotationGuideVisual');
+    function updateRotationGuide(pattern) {
+        const guideDiv = document.getElementById('rotationGuideVisual');
         if (!guideDiv) return;
 
         const guides = {
             'Standard': `
-        <table>
-            <tr><td>⬆️ FL</td><td>➡️</td><td>⬆️ FR</td></tr>
-            <tr><td colspan="3">↓ ↓</td></tr>
-            <tr><td>⬇️ RL</td><td>⬅️</td><td>⬇️ RR</td></tr>
-        </table>
-        <small>Move Front straight back, Rear straight forward.</small>
-        `,
-        'X-Pattern': `
-        <table>
-            <tr><td>⬆️ FL</td><td>➡️</td><td>⬅️</td><td>⬆️ FR</td></tr>
-            <tr><td colspan="4">⬇️</td></tr>
-            <tr><td>⬆️ RL</td><td>➡️</td><td>⬅️</td><td>⬆️ RR</td></tr>
-        </table>
-        <small>FL → RR, FR → RL, RL → FR, RR → FL (cross pattern)</small>
-        `,
-        'Spare': `
-        <table>
-            <tr><td>⬆️ FL</td><td>➡️</td><td>⬆️ FR</td></tr>
-            <tr><td colspan="3">⬇️</td></tr>
-            <tr><td>⬆️ RL</td><td>➡️</td><td>⬆️ RR</td></tr>
-            <tr><td colspan="3">⬇️</td></tr>
-            <tr><td colspan="3">🔄 Spare (in trunk)</td></tr>
-        </table>
-        <small>Include spare tire in rotation.</small>
-        `
-            };
+                    <h6 class="fw-semibold">🔄 Rotation Guide</h6>
+                    <p class="text-secondary small">How to rotate your tires (standard pattern):</p>
+                    <table>
+                        <tr><td>⬆️ FL</td><td>➡️</td><td>⬆️ FR</td></tr>
+                        <tr><td colspan="3">↓ ↓</td></tr>
+                        <tr><td>⬇️ RL</td><td>⬅️</td><td>⬇️ RR</td></tr>
+                        <tr><td colspan="3"><small class="text-secondary">Move Front tires straight back, Rear tires straight forward.</small></td></tr>
+                    </table>
+                `,
+            'X-Pattern': `
+                    <h6 class="fw-semibold">🔄 Rotation Guide</h6>
+                    <p class="text-secondary small">How to rotate your tires (X-pattern):</p>
+                    <table>
+                        <tr><td>⬆️ FL</td><td>➡️</td><td>⬅️</td><td>⬆️ FR</td></tr>
+                        <tr><td colspan="4">⬇️</td></tr>
+                        <tr><td>⬆️ RL</td><td>➡️</td><td>⬅️</td><td>⬆️ RR</td></tr>
+                        <tr><td colspan="4"><small class="text-secondary">FL → RR, FR → RL, RL → FR, RR → FL (cross pattern).</small></td></tr>
+                    </table>
+                `,
+            'Spare': `
+                    <h6 class="fw-semibold">🔄 Rotation Guide</h6>
+                    <p class="text-secondary small">How to rotate your tires (spare included):</p>
+                    <table>
+                        <tr><td>⬆️ FL</td><td>➡️</td><td>⬆️ FR</td></tr>
+                        <tr><td colspan="3">⬇️</td></tr>
+                        <tr><td>⬆️ RL</td><td>➡️</td><td>⬆️ RR</td></tr>
+                        <tr><td colspan="3">⬇️</td></tr>
+                        <tr><td colspan="3">🔄 Spare (in trunk)</td></tr>
+                        <tr><td colspan="3"><small class="text-secondary">Include spare tire in rotation.</small></td></tr>
+                    </table>
+                `
+        };
 
-        guideDiv.innerHTML = guides[pattern] || guides['Standard'];
-        }
-
-        // Listen for rotation pattern change
-        document.addEventListener('DOMContentLoaded', function() {
-            const patternSelect = document.querySelector('select[name="NewInspection.RotationPattern"]');
-        if (patternSelect) {
-            patternSelect.addEventListener('change', function() {
-                updateRotationGuide(this.value);
-            });
-        // Initial guide
-        updateRotationGuide(patternSelect.value);
-            }
-        });
+        // Default to Standard when the select is empty
+        const html = guides[pattern] || guides['Standard'];
+        guideDiv.innerHTML = html;
+    }
 </script>

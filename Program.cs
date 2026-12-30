@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using CarCareApp.Data;
 using CarCareApp.Services;
+using CarCareApp.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
+app.UseMiddleware<LayoutDataMiddleware>();
 app.MapRazorPages();
 
 // Ensure database exists
